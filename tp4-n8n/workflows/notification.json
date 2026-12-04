@@ -1,0 +1,59 @@
+{
+  "name": "Notification client",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "notification-banque",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notification",
+        "options": {}
+      }
+    },
+    {
+      "id": "n2",
+      "name": "Notifier",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "fromEmail": "banque@example.com",
+        "toEmail": "={{ $json.body.email }}",
+        "subject": "Virement effectué",
+        "emailFormat": "text",
+        "options": {},
+        "text": "=Virement de {{ $json.body.montant }} de {{ $json.body.source }} vers {{ $json.body.destination }} effectué."
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Notifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

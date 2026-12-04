@@ -1,0 +1,12 @@
+name: banque
+include:
+  - tp3-microservices/docker-compose.yml
+  - tp4-n8n/docker-compose.yml
+services:
+  soap:
+    build: ./tp1-soap
+    ports: ["8080:8080"]
+  mi:
+    build: { context: ./tp2-mi, dockerfile: Dockerfile.global }
+    ports: ["8290:8290"]
+    depends_on: [soap]

@@ -1,0 +1,358 @@
+{
+  "name": "Virement controle",
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "virement",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "virement-banque"
+    },
+    {
+      "id": "n2",
+      "name": "Verifier solde",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "=http://host.docker.internal:8290/banque/solde/{{ encodeURIComponent($json.body.compteSource) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "n3",
+      "name": "Solde suffisant",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ Number($('Webhook').item.json.body.montant) > 0 && Number($json.solde) >= Number($('Webhook').item.json.body.montant) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n4",
+      "name": "Effectuer virement",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8290/banque/transferts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({compteSource: $('Webhook').item.json.body.compteSource, compteDestination: $('Webhook').item.json.body.compteDestination, montant: Number($('Webhook').item.json.body.montant)}) }}",
+        "options": {
+          "timeout": 5000
+        }
+      }
+    },
+    {
+      "id": "n5",
+      "name": "Journaliser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "const d = $getWorkflowStaticData('global');\nconst b = $('Webhook').first().json.body;\nd.virements = d.virements || [];\nd.virements.push({date: new Date().toISOString(), source: b.compteSource, destination: b.compteDestination, montant: Number(b.montant), id: $input.first().json.transactionId});\nreturn $input.all();"
+      }
+    },
+    {
+      "id": "n6",
+      "name": "Notifier succes",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        -120
+      ],
+      "parameters": {
+        "fromEmail": "banque@example.com",
+        "toEmail": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Virement effectué",
+        "emailFormat": "text",
+        "text": "=Virement de {{ $('Webhook').item.json.body.montant }} vers {{ $('Webhook').item.json.body.compteDestination }} effectué. Nouveau solde : {{ $('Effectuer virement').item.json.nouveauSolde }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "n7",
+      "name": "Repondre OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        -120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Effectuer virement').item.json) }}",
+        "options": {
+          "responseCode": 201
+        }
+      }
+    },
+    {
+      "id": "n8",
+      "name": "Notifier refus",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        660,
+        140
+      ],
+      "parameters": {
+        "fromEmail": "banque@example.com",
+        "toEmail": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Virement refusé",
+        "emailFormat": "text",
+        "text": "=Votre virement de {{ $('Webhook').item.json.body.montant }} a été refusé (montant invalide ou solde insuffisant).",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "id": "n9",
+      "name": "Repondre refus",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({statut: \"REFUSE\", message: \"Montant invalide ou solde insuffisant\"}) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "n10",
+      "name": "Chaque jour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        360
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "n11",
+      "name": "Preparer rapport",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        360
+      ],
+      "parameters": {
+        "jsCode": "const d = $getWorkflowStaticData('global');\nconst depuis = Date.now() - 24*3600*1000;\nconst v = (d.virements || []).filter(x => Date.parse(x.date) >= depuis);\nd.virements = v;\nconst total = v.reduce((s, x) => s + x.montant, 0);\nreturn [{json: {texte: `${v.length} virement(s), total ${total.toFixed(2)}\\n` + v.map(x => `${x.date} ${x.source} -> ${x.destination} : ${x.montant}`).join('\\n')}}];"
+      }
+    },
+    {
+      "id": "n12",
+      "name": "Envoyer rapport",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        360
+      ],
+      "parameters": {
+        "fromEmail": "banque@example.com",
+        "toEmail": "direction@example.com",
+        "subject": "Rapport quotidien des virements",
+        "emailFormat": "text",
+        "text": "={{ $json.texte }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verifier solde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifier solde": {
+      "main": [
+        [
+          {
+            "node": "Solde suffisant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solde suffisant": {
+      "main": [
+        [
+          {
+            "node": "Effectuer virement",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notifier refus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Effectuer virement": {
+      "main": [
+        [
+          {
+            "node": "Journaliser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journaliser": {
+      "main": [
+        [
+          {
+            "node": "Notifier succes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notifier succes": {
+      "main": [
+        [
+          {
+            "node": "Repondre OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notifier refus": {
+      "main": [
+        [
+          {
+            "node": "Repondre refus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chaque jour": {
+      "main": [
+        [
+          {
+            "node": "Preparer rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparer rapport": {
+      "main": [
+        [
+          {
+            "node": "Envoyer rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

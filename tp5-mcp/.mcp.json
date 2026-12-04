@@ -1,0 +1,14 @@
+{
+	"mcpServers": {
+		"banque": {
+			"type": "stdio",
+			"command": "/Users/sambadrame/Downloads/tp2-mi/ProjetIntegration/tp5-mcp/.venv/bin/python",
+			"args": [
+				"/Users/sambadrame/Downloads/tp2-mi/ProjetIntegration/tp5-mcp/server.py"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}

@@ -8,6 +8,13 @@ spring:
       server:
         webflux:
           routes:
+            - id: banque-mi
+              uri: ${MI_URL:http://mi:8290}
+              predicates:
+                - Path=/banque/**
+              filters:
+                - AddRequestHeader=X-Gateway, banque-gateway
+                - AddResponseHeader=X-Served-By, banque-gateway
             - id: clients
               uri: lb://clients-service
               predicates:
