@@ -1,0 +1,1 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:addPaymentRequest><b:numeroCompte>CPT1</b:numeroCompte><b:beneficiaire>Senelec</b:beneficiaire><b:montant>50.00</b:montant></b:addPaymentRequest></soapenv:Body></soapenv:Envelope>

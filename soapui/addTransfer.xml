@@ -1,0 +1,1 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:addTransferRequest><b:compteSource>CPT1</b:compteSource><b:compteDestination>CPT2</b:compteDestination><b:montant>100.00</b:montant></b:addTransferRequest></soapenv:Body></soapenv:Envelope>

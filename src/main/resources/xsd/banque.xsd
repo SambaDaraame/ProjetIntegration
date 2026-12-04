@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://banque.com/soap"
+           targetNamespace="http://banque.com/soap" elementFormDefault="qualified">
+  <xs:simpleType name="montant"><xs:restriction base="xs:decimal"><xs:minExclusive value="0"/><xs:fractionDigits value="2"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="solde"><xs:restriction base="xs:decimal"><xs:minInclusive value="0"/><xs:fractionDigits value="2"/></xs:restriction></xs:simpleType>
+  <xs:element name="addClientRequest"><xs:complexType><xs:sequence>
+    <xs:element name="nom" type="xs:string"/>
+    <xs:element name="prenom" type="xs:string"/>
+    <xs:element name="email" type="xs:string"/>
+    <xs:element name="soldeInitial" type="tns:solde"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="addClientResponse"><xs:complexType><xs:sequence>
+    <xs:element name="clientId" type="xs:long"/>
+    <xs:element name="numeroCompte" type="xs:string"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="getSoldeRequest"><xs:complexType><xs:sequence>
+    <xs:element name="numeroCompte" type="xs:string"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="getSoldeResponse"><xs:complexType><xs:sequence>
+    <xs:element name="numeroCompte" type="xs:string"/>
+    <xs:element name="solde" type="xs:decimal"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="addTransferRequest"><xs:complexType><xs:sequence>
+    <xs:element name="compteSource" type="xs:string"/>
+    <xs:element name="compteDestination" type="xs:string"/>
+    <xs:element name="montant" type="tns:montant"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="addTransferResponse"><xs:complexType><xs:sequence>
+    <xs:element name="transactionId" type="xs:string"/>
+    <xs:element name="statut" type="xs:string"/>
+    <xs:element name="nouveauSolde" type="xs:decimal"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="addPaymentRequest"><xs:complexType><xs:sequence>
+    <xs:element name="numeroCompte" type="xs:string"/>
+    <xs:element name="beneficiaire" type="xs:string"/>
+    <xs:element name="montant" type="tns:montant"/>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:element name="addPaymentResponse"><xs:complexType><xs:sequence>
+    <xs:element name="transactionId" type="xs:string"/>
+    <xs:element name="statut" type="xs:string"/>
+    <xs:element name="nouveauSolde" type="xs:decimal"/>
+  </xs:sequence></xs:complexType></xs:element>
+</xs:schema>

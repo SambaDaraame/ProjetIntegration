@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:soapui-project name="Banque" xmlns:con="http://eviware.com/soapui/config">
+ <con:testSuite name="Operations">
+  <con:testCase name="addClient">
+   <con:testStep type="httprequest" name="addClient">
+    <con:config method="POST" xsi:type="con:HttpRequest" mediaType="text/xml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+     <con:endpoint>http://localhost:8080/ws</con:endpoint>
+     <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:addClientRequest><b:nom>Diop</b:nom><b:prenom>Awa</b:prenom><b:email>awa@example.com</b:email><b:soldeInitial>1000.00</b:soldeInitial></b:addClientRequest></soapenv:Body></soapenv:Envelope>]]></con:request>
+     <con:assertion type="Valid HTTP Status Codes"><con:configuration><codes>200</codes></con:configuration></con:assertion>
+     <con:assertion type="Simple Contains"><con:configuration><token>addClientResponse</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion>
+    </con:config>
+   </con:testStep>
+  </con:testCase>
+  <con:testCase name="getSolde">
+   <con:testStep type="httprequest" name="getSolde">
+    <con:config method="POST" xsi:type="con:HttpRequest" mediaType="text/xml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+     <con:endpoint>http://localhost:8080/ws</con:endpoint>
+     <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:getSoldeRequest><b:numeroCompte>CPT1</b:numeroCompte></b:getSoldeRequest></soapenv:Body></soapenv:Envelope>]]></con:request>
+     <con:assertion type="Valid HTTP Status Codes"><con:configuration><codes>200</codes></con:configuration></con:assertion>
+     <con:assertion type="Simple Contains"><con:configuration><token>getSoldeResponse</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion>
+    </con:config>
+   </con:testStep>
+  </con:testCase>
+  <con:testCase name="addTransfer">
+   <con:testStep type="httprequest" name="addTransfer">
+    <con:config method="POST" xsi:type="con:HttpRequest" mediaType="text/xml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+     <con:endpoint>http://localhost:8080/ws</con:endpoint>
+     <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:addTransferRequest><b:compteSource>CPT1</b:compteSource><b:compteDestination>CPT2</b:compteDestination><b:montant>100.00</b:montant></b:addTransferRequest></soapenv:Body></soapenv:Envelope>]]></con:request>
+     <con:assertion type="Valid HTTP Status Codes"><con:configuration><codes>200</codes></con:configuration></con:assertion>
+     <con:assertion type="Simple Contains"><con:configuration><token>addTransferResponse</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion>
+    </con:config>
+   </con:testStep>
+  </con:testCase>
+  <con:testCase name="addPayment">
+   <con:testStep type="httprequest" name="addPayment">
+    <con:config method="POST" xsi:type="con:HttpRequest" mediaType="text/xml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+     <con:endpoint>http://localhost:8080/ws</con:endpoint>
+     <con:request><![CDATA[<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:addPaymentRequest><b:numeroCompte>CPT1</b:numeroCompte><b:beneficiaire>Senelec</b:beneficiaire><b:montant>50.00</b:montant></b:addPaymentRequest></soapenv:Body></soapenv:Envelope>]]></con:request>
+     <con:assertion type="Valid HTTP Status Codes"><con:configuration><codes>200</codes></con:configuration></con:assertion>
+     <con:assertion type="Simple Contains"><con:configuration><token>addPaymentResponse</token><ignoreCase>false</ignoreCase><useRegEx>false</useRegEx></con:configuration></con:assertion>
+    </con:config>
+   </con:testStep>
+  </con:testCase>
+ </con:testSuite>
+</con:soapui-project>

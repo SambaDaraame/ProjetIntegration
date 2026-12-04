@@ -1,0 +1,1 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:b="http://banque.com/soap"><soapenv:Body><b:addClientRequest><b:nom>Diop</b:nom><b:prenom>Awa</b:prenom><b:email>awa@example.com</b:email><b:soldeInitial>1000.00</b:soldeInitial></b:addClientRequest></soapenv:Body></soapenv:Envelope>
