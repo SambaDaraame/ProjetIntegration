@@ -1,0 +1,32 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: virements-service
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s
+resilience4j:
+  circuitbreaker:
+    instances:
+      solde:
+        sliding-window-size: 6
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  timelimiter:
+    instances:
+      solde:
+        timeout-duration: 3s
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10

@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_DB: banque, POSTGRES_USER: banque, POSTGRES_PASSWORD: banque }
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U banque -d banque"]
+      interval: 3s
+      retries: 20
+  eureka-server:
+    build: { context: ., args: { MODULE: eureka-server } }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+    ports: ["8761:8761"]
+  gateway:
+    build: { context: ., args: { MODULE: gateway } }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+    ports: ["8088:8080"]
+  clients-service:
+    build: { context: ., args: { MODULE: clients-service } }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+  comptes-1:
+    build: { context: ., args: { MODULE: comptes-service } }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://db:5432/banque
+      INSTANCE_NAME: comptes-1
+    depends_on:
+      db: { condition: service_healthy }
+  comptes-2:
+    build: { context: ., args: { MODULE: comptes-service } }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://db:5432/banque
+      INSTANCE_NAME: comptes-2
+    depends_on:
+      db: { condition: service_healthy }
+  virements-service:
+    build: { context: ., args: { MODULE: virements-service } }
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka

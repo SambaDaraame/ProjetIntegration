@@ -1,0 +1,21 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: comptes-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/banque}
+    username: banque
+    password: banque
+  mvc:
+    problemdetails:
+      enabled: true
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 10
