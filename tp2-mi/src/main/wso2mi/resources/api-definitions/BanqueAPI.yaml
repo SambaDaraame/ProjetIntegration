@@ -1,0 +1,60 @@
+openapi: 3.0.1
+info:
+  title: BanqueAPI
+  description: API Definition of BanqueAPI
+  version: 1.0.0
+servers:
+- url: http://localhost:8290/banque
+- url: https://localhost:8253/banque
+paths:
+  /solde/{numeroCompte}:
+    get:
+      parameters:
+      - name: numeroCompte
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: Default response
+  /clients:
+    post:
+      requestBody:
+        description: Sample Payload
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  type: object
+          application/xml:
+            schema:
+              type: object
+              xml:
+                name: payload
+        required: false
+      responses:
+        default:
+          description: Default response
+  /transferts:
+    post:
+      requestBody:
+        description: Sample Payload
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload:
+                  type: object
+          application/xml:
+            schema:
+              type: object
+              xml:
+                name: payload
+        required: false
+      responses:
+        default:
+          description: Default response

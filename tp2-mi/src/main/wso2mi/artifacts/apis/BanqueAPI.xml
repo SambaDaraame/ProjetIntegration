@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<api name="BanqueAPI" context="/banque" xmlns="http://ws.apache.org/ns/synapse">
+    <resource methods="GET" uri-template="/solde/{numeroCompte}">
+        <inSequence>
+            <payloadFactory media-type="xml">
+                <format><b:getSoldeRequest xmlns:b="http://banque.com/soap"><b:numeroCompte>$1</b:numeroCompte></b:getSoldeRequest></format>
+                <args>
+                    <arg evaluator="xml" expression="get-property('uri.var.numeroCompte')"/>
+                </args>
+            </payloadFactory>
+            <header name="SOAPAction" scope="transport" value=""/>
+            <call>
+                <endpoint key="BanqueSoapEP"/>
+            </call>
+            <filter xpath="boolean(//*[local-name()='Fault'])">
+                <then>
+                    <payloadFactory media-type="json">
+                        <format>{"erreur": "$1"}</format>
+                        <args>
+                            <arg evaluator="xml" expression="//*[local-name()='faultstring']"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" scope="axis2" value="400"/>
+                </then>
+                <else>
+                    <payloadFactory media-type="json">
+                        <format>{"numeroCompte": "$1", "solde": $2}</format>
+                        <args>
+                            <arg evaluator="xml" expression="//b:numeroCompte" xmlns:b="http://banque.com/soap"/>
+                            <arg evaluator="xml" expression="//b:solde" xmlns:b="http://banque.com/soap"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" scope="axis2" value="200"/>
+                </else>
+            </filter>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json">
+                <format>{"erreur": "Service bancaire indisponible"}</format>
+                <args/>
+            </payloadFactory>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+    <resource methods="POST" uri-template="/clients">
+        <inSequence>
+            <payloadFactory media-type="xml">
+                <format><b:addClientRequest xmlns:b="http://banque.com/soap"><b:nom>$1</b:nom><b:prenom>$2</b:prenom><b:email>$3</b:email><b:soldeInitial>$4</b:soldeInitial></b:addClientRequest></format>
+                <args>
+                    <arg evaluator="json" expression="$.nom"/>
+                    <arg evaluator="json" expression="$.prenom"/>
+                    <arg evaluator="json" expression="$.email"/>
+                    <arg evaluator="json" expression="$.soldeInitial"/>
+                </args>
+            </payloadFactory>
+            <header name="SOAPAction" scope="transport" value=""/>
+            <call>
+                <endpoint key="BanqueSoapEP"/>
+            </call>
+            <filter xpath="boolean(//*[local-name()='Fault'])">
+                <then>
+                    <payloadFactory media-type="json">
+                        <format>{"erreur": "$1"}</format>
+                        <args>
+                            <arg evaluator="xml" expression="//*[local-name()='faultstring']"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" scope="axis2" value="400"/>
+                </then>
+                <else>
+                    <payloadFactory media-type="json">
+                        <format>{"clientId": $1, "numeroCompte": "$2"}</format>
+                        <args>
+                            <arg evaluator="xml" expression="//b:clientId" xmlns:b="http://banque.com/soap"/>
+                            <arg evaluator="xml" expression="//b:numeroCompte" xmlns:b="http://banque.com/soap"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" scope="axis2" value="201"/>
+                </else>
+            </filter>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json">
+                <format>{"erreur": "Service bancaire indisponible"}</format>
+                <args/>
+            </payloadFactory>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+    <resource methods="POST" uri-template="/transferts">
+        <inSequence>
+            <payloadFactory media-type="xml">
+                <format><b:addTransferRequest xmlns:b="http://banque.com/soap"><b:compteSource>$1</b:compteSource><b:compteDestination>$2</b:compteDestination><b:montant>$3</b:montant></b:addTransferRequest></format>
+                <args>
+                    <arg evaluator="json" expression="$.compteSource"/>
+                    <arg evaluator="json" expression="$.compteDestination"/>
+                    <arg evaluator="json" expression="$.montant"/>
+                </args>
+            </payloadFactory>
+            <header name="SOAPAction" scope="transport" value=""/>
+            <call>
+                <endpoint key="BanqueSoapEP"/>
+            </call>
+            <filter xpath="boolean(//*[local-name()='Fault'])">
+                <then>
+                    <payloadFactory media-type="json">
+                        <format>{"erreur": "$1"}</format>
+                        <args>
+                            <arg evaluator="xml" expression="//*[local-name()='faultstring']"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" scope="axis2" value="400"/>
+                </then>
+                <else>
+                    <payloadFactory media-type="json">
+                        <format>{"transactionId": "$1", "statut": "$2", "nouveauSolde": $3}</format>
+                        <args>
+                            <arg evaluator="xml" expression="//b:transactionId" xmlns:b="http://banque.com/soap"/>
+                            <arg evaluator="xml" expression="//b:statut" xmlns:b="http://banque.com/soap"/>
+                            <arg evaluator="xml" expression="//b:nouveauSolde" xmlns:b="http://banque.com/soap"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" scope="axis2" value="201"/>
+                </else>
+            </filter>
+            <property name="messageType" scope="axis2" value="application/json"/>
+            <respond/>
+        </inSequence>
+        <faultSequence>
+            <payloadFactory media-type="json">
+                <format>{"erreur": "Service bancaire indisponible"}</format>
+                <args/>
+            </payloadFactory>
+            <property name="HTTP_SC" scope="axis2" value="502"/>
+            <respond/>
+        </faultSequence>
+    </resource>
+</api>
